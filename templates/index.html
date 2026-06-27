@@ -1,0 +1,74 @@
+```html name=templates/index.html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PocketOptionAPI - TradingView Chart</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header>
+    <h1>PocketOptionAPI - Web UI (TradingView)</h1>
+  </header>
+
+  <main>
+    <section class="controls">
+      <label>Symbol: <input id="symbol" value="BINANCE:BTCUSDT"></label>
+      <label>Interval: 
+        <select id="interval">
+          <option value="1">1</option>
+          <option value="5">5</option>
+          <option value="15">15</option>
+          <option value="60" selected>60</option>
+        </select>
+      </label>
+      <button id="load">Load Chart</button>
+    </section>
+
+    <section id="chart_container" style="width:100%; height:600px;">
+      <div id="tv_chart"></div>
+    </section>
+
+    <section id="notes">
+      <p>This page uses TradingView's embeddable widget for displaying charts. To feed your own PocketOption data into TradingView you must use the TradingView Charting Library (requires license) or implement a UDF-compatible datafeed. This scaffold embeds the public widget and provides a backend endpoint <code>/api/history</code> which returns OHLC sample data for integration tests.</p>
+    </section>
+  </main>
+
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    const containerId = 'tv_chart';
+    let widget = null;
+
+    function createWidget(symbol, interval) {
+      // Destroy previous widget by clearing container
+      document.getElementById(containerId).innerHTML = '';
+
+      widget = new TradingView.widget({
+        "width": "100%",
+        "height": 600,
+        "symbol": symbol,
+        "interval": interval,
+        "timezone": "Etc/UTC",
+        "theme": "Light",
+        "style": "1",
+        "locale": "en",
+        "toolbar_bg": "#f1f3f6",
+        "enable_publishing": false,
+        "allow_symbol_change": true,
+        "container_id": containerId
+      });
+    }
+
+    document.getElementById('load').addEventListener('click', () => {
+      const symbol = document.getElementById('symbol').value || 'BINANCE:BTCUSDT';
+      const interval = document.getElementById('interval').value || '60';
+      createWidget(symbol, interval);
+    });
+
+    // Initialize default
+    createWidget(document.getElementById('symbol').value, document.getElementById('interval').value);
+  </script>
+</body>
+</html>
+```
